@@ -1,0 +1,22 @@
+﻿# Segredos e configuracoes locais
+.env
+**/.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Airflow
+airflow-scheduler/logs/
+airflow-scheduler/plugins/__pycache__/
+
+# Arquivos temporarios
+*.bak
+autoscaler/autoscaler.ps1.bak
+
+# Sistema/IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
