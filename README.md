@@ -826,7 +826,39 @@ Mesmo assim o autoscaler manteve a capacidade:
 Existem 4 task(s) ativa(s). Capacidade mantida.
 ```
 
-Portanto, o sistema **não reduz diretamente de 5 para 2 apenas porqueid = 'atividade02_fakestore_distributed' AND run_id LIKE 'evidencia_pico_%' ORDER BY run_id;"
+Portanto, o sistema **não reduz diretamente de 5 para 2 apenas porque a demanda calculada caiu**. Enquanto existir qualquer task `queued` ou `running`, todos os workers são mantidos.
+
+---
+
+# 27. Scale-in automático
+
+Depois que todas as tasks terminaram:
+
+```text
+queued = 0
+running = 0
+```
+
+o autoscaler aguardou 3 ciclos ociosos, fez a verificação final e removeu um worker por vez:
+
+```text
+13:01:35  SCALE IN: 5 -> 4
+13:01:54  SCALE IN: 4 -> 3
+13:02:13  SCALE IN: 3 -> 2
+13:02:32  SCALE IN: 2 -> 1
+13:02:40  Ambiente ocioso e capacidade ja esta no minimo.
+```
+
+## Evidência 17 - Scale-in seguro de 5 para 1
+
+![Evidência 17 - Scale In](./Evidências/EVIDENCIA_17_AUTOSCALER_SCALE_IN_5_PARA_1.png)
+
+---
+
+# 28. Validação das DAG Runs do pico
+
+```powershell
+docker exec airflow-postgres psql -U airflow -d airflow -c "SELECT run_id, state FROM dag_run WHERE dag_id = 'atividade02_fakestore_distributed' AND run_id LIKE 'evidencia_pico_%' ORDER BY run_id;"
 ```
 
 Resultado:
@@ -841,7 +873,7 @@ evidencia_pico_5 ... success
 
 ## Evidência 18 - Cinco DAG Runs em Success
 
-./Evidências/EVIDENCIA_18_5_DAGRUNS_SUCCESS.png
+![Evidência 18 - DAG Runs Success](./Evidências/EVIDENCIA_18_5_DAGRUNS_SUCCESS.png)
 
 ---
 
@@ -858,7 +890,7 @@ consolidate_results -> success
 
 ## Evidência 19 - Graph final
 
-./Evidências/EVIDENCIA_19_AIRFLOW_GRAPH_PICO_SUCCESS.png
+![Evidência 19 - Graph final](./Evidências/EVIDENCIA_19_AIRFLOW_GRAPH_PICO_SUCCESS.png)
 
 ---
 
@@ -1131,5 +1163,7 @@ Todas as evidências utilizadas neste relatório estão disponíveis na pasta:
 ```text
 Evidências/
 ```
+
+O relatório completo em PDF está em `Relatorio_Atividade_02_Airflow_Distribuido.pdf`.
 
 Foram registradas **19 evidências**, cobrindo desde a preparação inicial do ambiente até o Graph final do teste de autoscaling.
